@@ -1,15 +1,20 @@
-# Meeting Hub UT
+# Relay UT
 
-GitHub Pages에 올려서 사용자 테스트 링크로 공유할 수 있는 정적 HTML 페이지입니다.
+Vercel에 배포해서 사용자 테스트 링크로 공유할 수 있는 Next.js 프로젝트입니다.
 
 ## 로컬 확인
 
-`index.html` 파일을 브라우저로 열면 바로 확인할 수 있습니다.
+```bash
+npm install
+npm run dev
+```
 
-## GitHub Pages 배포
+브라우저에서 `http://localhost:3000`으로 확인합니다.
 
-1. GitHub에서 새 저장소를 만듭니다.
-2. 이 폴더를 저장소에 올립니다.
-3. 저장소의 `Settings > Pages`에서 배포 소스를 `Deploy from a branch`로 선택합니다.
-4. 브랜치는 `main`, 폴더는 `/root`를 선택합니다.
-5. 저장 후 표시되는 Pages 주소를 UT 링크로 공유합니다.
+## Vercel 배포
+
+1. GitHub 저장소에 코드를 push합니다.
+2. Vercel에서 `Add New > Project`를 선택합니다.
+3. `tnals0547-crypto/Relay-UT` 저장소를 Import합니다.
+4. Framework Preset이 `Next.js`로 잡힌 것을 확인합니다.
+5. `Deploy`를 누릅니다.
