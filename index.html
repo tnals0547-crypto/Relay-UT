@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Meeting Hub UT</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f7f9;
+        --panel: #ffffff;
+        --text: #111827;
+        --muted: #64748b;
+        --line: #e2e8f0;
+        --blue: #2563eb;
+        --blue-soft: #eff6ff;
+        --green: #059669;
+        --green-soft: #ecfdf5;
+        --amber: #b45309;
+        --amber-soft: #fff7ed;
+        --ink: #0f172a;
+        --shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
+          "Noto Sans KR", sans-serif;
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .shell {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 32px 0 48px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 28px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--blue);
+        font-size: 15px;
+        font-weight: 800;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border-radius: 8px;
+        background: var(--blue);
+        color: #fff;
+      }
+
+      .ghost-button,
+      .primary-button {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 800;
+        transition:
+          transform 160ms ease,
+          background 160ms ease,
+          box-shadow 160ms ease;
+      }
+
+      .ghost-button {
+        padding: 0 14px;
+        background: #fff;
+        color: var(--ink);
+        box-shadow: inset 0 0 0 1px var(--line);
+      }
+
+      .ghost-button:hover,
+      .primary-button:hover {
+        transform: translateY(-1px);
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 24px;
+        align-items: end;
+        margin-bottom: 20px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(32px, 5vw, 56px);
+        line-height: 1.05;
+        letter-spacing: 0;
+      }
+
+      .lead {
+        max-width: 640px;
+        margin: 14px 0 0;
+        color: var(--muted);
+        font-size: 17px;
+        line-height: 1.7;
+      }
+
+      .today-box {
+        min-width: 180px;
+        border-radius: 8px;
+        background: var(--panel);
+        padding: 18px;
+        box-shadow: var(--shadow);
+        box-shadow:
+          var(--shadow),
+          inset 0 0 0 1px var(--line);
+      }
+
+      .today-box span {
+        display: block;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .today-box strong {
+        display: block;
+        margin-top: 6px;
+        font-size: 34px;
+      }
+
+      .summary-grid,
+      .meeting-grid {
+        display: grid;
+        gap: 14px;
+      }
+
+      .summary-grid {
+        grid-template-columns: repeat(3, 1fr);
+        margin: 22px 0;
+      }
+
+      .summary-item,
+      .meeting-card {
+        border-radius: 8px;
+        background: var(--panel);
+        box-shadow:
+          var(--shadow),
+          inset 0 0 0 1px var(--line);
+      }
+
+      .summary-item {
+        padding: 18px;
+      }
+
+      .summary-item span {
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .summary-item strong {
+        display: block;
+        margin-top: 8px;
+        font-size: 28px;
+      }
+
+      .filters {
+        display: flex;
+        gap: 8px;
+        margin: 26px 0 14px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+
+      .filter-button {
+        min-width: max-content;
+        min-height: 38px;
+        border: 0;
+        border-radius: 8px;
+        background: #fff;
+        color: var(--muted);
+        cursor: pointer;
+        font-weight: 800;
+        padding: 0 13px;
+        box-shadow: inset 0 0 0 1px var(--line);
+      }
+
+      .filter-button.is-active {
+        background: var(--ink);
+        color: #fff;
+        box-shadow: none;
+      }
+
+      .meeting-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .meeting-card {
+        display: flex;
+        min-height: 316px;
+        flex-direction: column;
+        padding: 22px;
+      }
+
+      .meeting-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .badge {
+        display: inline-flex;
+        min-height: 30px;
+        align-items: center;
+        border-radius: 999px;
+        padding: 0 11px;
+        font-size: 13px;
+        font-weight: 900;
+      }
+
+      .badge.pending {
+        background: var(--blue-soft);
+        color: #1d4ed8;
+      }
+
+      .badge.absence {
+        background: var(--amber-soft);
+        color: var(--amber);
+      }
+
+      .badge.ready {
+        background: var(--green-soft);
+        color: var(--green);
+      }
+
+      .time {
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      h2 {
+        margin: 22px 0 0;
+        font-size: 22px;
+        line-height: 1.3;
+        letter-spacing: 0;
+      }
+
+      .description {
+        min-height: 48px;
+        margin: 9px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      dl {
+        display: grid;
+        gap: 11px;
+        margin: 22px 0 0;
+      }
+
+      .info-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        font-size: 14px;
+      }
+
+      dt {
+        color: var(--muted);
+      }
+
+      dd {
+        margin: 0;
+        overflow: hidden;
+        color: #334155;
+        font-weight: 800;
+        text-align: right;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .meter-label {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 22px;
+        color: #475569;
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .meter {
+        height: 8px;
+        margin-top: 9px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #e2e8f0;
+      }
+
+      .meter-fill {
+        height: 100%;
+        border-radius: inherit;
+        background: var(--blue);
+      }
+
+      .card-action {
+        margin-top: auto;
+        padding-top: 24px;
+      }
+
+      .primary-button {
+        width: 100%;
+        padding: 0 16px;
+        color: #fff;
+      }
+
+      .primary-button.pending {
+        background: var(--blue);
+      }
+
+      .primary-button.absence {
+        background: var(--ink);
+      }
+
+      .primary-button.ready {
+        background: var(--green);
+      }
+
+      .toast {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        max-width: min(360px, calc(100% - 36px));
+        transform: translateY(18px);
+        border-radius: 8px;
+        background: var(--ink);
+        color: #fff;
+        opacity: 0;
+        padding: 14px 16px;
+        pointer-events: none;
+        transition:
+          opacity 180ms ease,
+          transform 180ms ease;
+        box-shadow: 0 16px 36px rgba(15, 23, 42, 0.24);
+        font-weight: 800;
+      }
+
+      .toast.is-visible {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      .is-hidden {
+        display: none;
+      }
+
+      svg {
+        width: 18px;
+        height: 18px;
+        flex: 0 0 auto;
+      }
+
+      @media (max-width: 900px) {
+        .hero,
+        .meeting-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .today-box {
+          width: 100%;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .shell {
+          width: min(100% - 24px, 1120px);
+          padding-top: 22px;
+        }
+
+        .topbar {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .summary-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .meeting-card {
+          min-height: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <nav class="topbar" aria-label="상단 메뉴">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M8 7h8M7 12h10M10 17h4"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+          <span>Meeting Hub</span>
+        </div>
+        <button class="ghost-button" type="button" id="copy-link">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1M14 11a5 5 0 0 0-7.1-.1l-2 2a5 5 0 0 0 7.1 7.1l1.1-1.1"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          UT 링크 복사
+        </button>
+      </nav>
+
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <h1 id="page-title">오늘 확정할 회의</h1>
+          <p class="lead">
+            응답이 멈춘 회의부터 바로 확정할 수 있는 회의까지, 지금 필요한
+            액션만 모아봤어요.
+          </p>
+        </div>
+        <aside class="today-box" aria-label="오늘 처리할 회의">
+          <span>오늘 처리할 회의</span>
+          <strong id="total-count">3건</strong>
+        </aside>
+      </section>
+
+      <section class="summary-grid" aria-label="회의 요약">
+        <div class="summary-item">
+          <span>미응답 확인</span>
+          <strong>1건</strong>
+        </div>
+        <div class="summary-item">
+          <span>대체 참석 필요</span>
+          <strong>1건</strong>
+        </div>
+        <div class="summary-item">
+          <span>확정 가능</span>
+          <strong>1건</strong>
+        </div>
+      </section>
+
+      <section class="filters" aria-label="회의 필터">
+        <button class="filter-button is-active" type="button" data-filter="all">
+          전체
+        </button>
+        <button class="filter-button" type="button" data-filter="pending">
+          미응답
+        </button>
+        <button class="filter-button" type="button" data-filter="absence">
+          불참 있음
+        </button>
+        <button class="filter-button" type="button" data-filter="ready">
+          확정 가능
+        </button>
+      </section>
+
+      <section class="meeting-grid" aria-label="회의 목록">
+        <article class="meeting-card" data-status="pending">
+          <div class="meeting-head">
+            <span class="badge pending">미응답 있음</span>
+            <span class="time">오늘 10:30</span>
+          </div>
+          <h2>2분기 정산 리뷰</h2>
+          <p class="description">참석 여부를 아직 받지 못한 사람이 있어요.</p>
+          <dl>
+            <div class="info-row">
+              <dt>주관</dt>
+              <dd>재무팀</dd>
+            </div>
+            <div class="info-row">
+              <dt>장소</dt>
+              <dd>강남 오피스 12F</dd>
+            </div>
+            <div class="info-row">
+              <dt>응답</dt>
+              <dd>5/8명</dd>
+            </div>
+          </dl>
+          <div class="meter-label">
+            <span>응답률</span>
+            <span>63%</span>
+          </div>
+          <div class="meter" aria-hidden="true">
+            <div class="meter-fill" style="width: 63%"></div>
+          </div>
+          <div class="card-action">
+            <button class="primary-button pending" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M21 12a9 9 0 1 1-2.6-6.4M21 4v6h-6"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              응답 확인
+            </button>
+          </div>
+        </article>
+
+        <article class="meeting-card" data-status="absence">
+          <div class="meeting-head">
+            <span class="badge absence">불참 있음</span>
+            <span class="time">오늘 14:00</span>
+          </div>
+          <h2>신규 온보딩 정책 협의</h2>
+          <p class="description">불참자가 있어 대체 참석자를 확인해야 해요.</p>
+          <dl>
+            <div class="info-row">
+              <dt>주관</dt>
+              <dd>People 팀</dd>
+            </div>
+            <div class="info-row">
+              <dt>장소</dt>
+              <dd>온라인</dd>
+            </div>
+            <div class="info-row">
+              <dt>응답</dt>
+              <dd>6/6명</dd>
+            </div>
+          </dl>
+          <div class="meter-label">
+            <span>응답률</span>
+            <span>100%</span>
+          </div>
+          <div class="meter" aria-hidden="true">
+            <div class="meter-fill" style="width: 100%"></div>
+          </div>
+          <div class="card-action">
+            <button class="primary-button absence" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              대체 참석 요청
+            </button>
+          </div>
+        </article>
+
+        <article class="meeting-card" data-status="ready">
+          <div class="meeting-head">
+            <span class="badge ready">확정 가능</span>
+            <span class="time">오늘 16:30</span>
+          </div>
+          <h2>파트너십 킥오프</h2>
+          <p class="description">모든 참석 조건이 맞아 회의를 확정할 수 있어요.</p>
+          <dl>
+            <div class="info-row">
+              <dt>주관</dt>
+              <dd>사업개발팀</dd>
+            </div>
+            <div class="info-row">
+              <dt>장소</dt>
+              <dd>잠실 회의실 B</dd>
+            </div>
+            <div class="info-row">
+              <dt>응답</dt>
+              <dd>5/5명</dd>
+            </div>
+          </dl>
+          <div class="meter-label">
+            <span>응답률</span>
+            <span>100%</span>
+          </div>
+          <div class="meter" aria-hidden="true">
+            <div class="meter-fill" style="width: 100%"></div>
+          </div>
+          <div class="card-action">
+            <button class="primary-button ready" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M20 6 9 17l-5-5"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              회의 확정
+            </button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <div class="toast" role="status" aria-live="polite" id="toast"></div>
+
+    <script>
+      const filterButtons = document.querySelectorAll(".filter-button");
+      const meetingCards = document.querySelectorAll(".meeting-card");
+      const totalCount = document.querySelector("#total-count");
+      const toast = document.querySelector("#toast");
+      let toastTimer;
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("is-visible");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          toast.classList.remove("is-visible");
+        }, 2200);
+      }
+
+      filterButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const filter = button.dataset.filter;
+          let visibleCount = 0;
+
+          filterButtons.forEach((item) => item.classList.remove("is-active"));
+          button.classList.add("is-active");
+
+          meetingCards.forEach((card) => {
+            const isVisible = filter === "all" || card.dataset.status === filter;
+            card.classList.toggle("is-hidden", !isVisible);
+            if (isVisible) visibleCount += 1;
+          });
+
+          totalCount.textContent = `${visibleCount}건`;
+        });
+      });
+
+      document.querySelectorAll(".primary-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          showToast(`${button.textContent.trim()} 액션이 선택됐어요.`);
+        });
+      });
+
+      document.querySelector("#copy-link").addEventListener("click", async () => {
+        const url = window.location.href;
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast("현재 페이지 링크를 복사했어요.");
+        } catch {
+          showToast(url);
+        }
+      });
+    </script>
+  </body>
+</html>
